@@ -14,7 +14,7 @@ import {
   Compass,
   Coins,
   Moon,
-  Award,
+  BookHeart,
   HardDrive,
 } from 'lucide-react';
 
@@ -26,7 +26,7 @@ const NAV_ITEMS = [
   { id: 'donations', label: 'Công Đức & Phiếu Thu', icon: Coins },
   { id: 'tu_vi', label: 'Tử Vi & Lá Số 12 Cung', icon: Compass },
   { id: 'lunar', label: 'Lịch Âm & Nhắc Lễ', icon: Moon },
-  { id: 'quy_y', label: 'Quy Y & Mừng Thọ', icon: Award },
+  { id: 'quy_y', label: 'Quy Y Tam Bảo', icon: BookHeart },
   { id: 'sao_han', label: 'Bảng Tra Sao Hạn', icon: Sparkles },
   { id: 'import_export', label: 'Nhập Access / Xuất Excel', icon: FileSpreadsheet },
   { id: 'system_admin', label: 'Sao Lưu · Nhật Ký · QR', icon: HardDrive },

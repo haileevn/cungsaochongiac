@@ -642,7 +642,7 @@ function registerExtraRoutes(app, { requireAuth, requireAdmin, getSaoHanMap, enr
 
     const items = db
       .prepare(`
-        SELECT b.*, h.address, h.phone as household_phone
+        SELECT b.*, h.address, h.phone as household_phone, h.head_name as household_head
         FROM buddhists b
         JOIN households h ON h.id = b.household_id
         ${whereSql}
@@ -654,6 +654,94 @@ function registerExtraRoutes(app, { requireAuth, requireAdmin, getSaoHanMap, enr
     res.json({ total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)), items });
   });
 
+  app.post('/api/quy-y', requireAuth, (req, res) => {
+    const dharmaName = cleanSpaces(req.body?.dharma_name || '');
+    const quyYDate = cleanSpaces(req.body?.quy_y_date || '');
+    const quyYMaster = cleanSpaces(req.body?.quy_y_master || '');
+    const quyYTemple = cleanSpaces(req.body?.quy_y_temple || 'Chùa Chơn Giác');
+    const notes = cleanSpaces(req.body?.notes || '');
+
+    if (!dharmaName && !quyYDate) {
+      return res.status(400).json({ error: 'Vui lòng nhập Pháp danh hoặc Ngày Quy Y.' });
+    }
+
+    // Mode 1: Existing Buddhist
+    if (req.body?.buddhist_id) {
+      const id = Number(req.body.buddhist_id);
+      const b = db
+        .prepare('SELECT b.*, h.address, h.phone FROM buddhists b JOIN households h ON h.id = b.household_id WHERE b.id = ? AND b.deleted_at IS NULL')
+        .get(id);
+      if (!b) return res.status(404).json({ error: 'Không tìm thấy Phật tử.' });
+
+      const finalNotes = notes !== '' ? notes : b.notes || '';
+      const searchText = stripAccents(
+        `${b.full_name} ${dharmaName} ${b.address} ${b.phone || ''} ${b.birth_year} ${b.gender} ${finalNotes} ${quyYMaster} ${quyYTemple} ${quyYDate}`
+      );
+      db.prepare(`
+        UPDATE buddhists
+        SET dharma_name = ?, quy_y_date = ?, quy_y_master = ?, quy_y_temple = ?, notes = ?,
+            search_text = ?, updated_at = datetime('now', 'localtime')
+        WHERE id = ?
+      `).run(dharmaName, quyYDate, quyYMaster, quyYTemple, finalNotes, searchText, id);
+
+      rebuildHouseholdSearchText(b.household_id);
+      logAudit(req.user, 'create', 'buddhist', id, `Ghi nhận Quy Y Tam Bảo cho "${b.full_name}" (PD: ${dharmaName || '—'})`);
+      const updated = db
+        .prepare('SELECT b.*, h.address, h.phone as household_phone FROM buddhists b JOIN households h ON h.id = b.household_id WHERE b.id = ?')
+        .get(id);
+      return res.status(201).json({ ok: true, buddhist: updated });
+    }
+
+    // Mode 2: Brand new Buddhist + Quy Y
+    const fullName = cleanSpaces(req.body?.full_name || '');
+    if (!fullName) return res.status(400).json({ error: 'Vui lòng nhập họ tên Phật tử.' });
+    const gender = req.body?.gender === 'Nữ' ? 'Nữ' : 'Nam';
+    const birthYear = Number(req.body?.birth_year);
+    if (!Number.isFinite(birthYear) || birthYear < 1900 || birthYear > 2050) {
+      return res.status(400).json({ error: 'Năm sinh không hợp lệ (1900 - 2050).' });
+    }
+    const address = cleanSpaces(req.body?.address || '') || 'Chưa có địa chỉ';
+    const phone = cleanSpaces(req.body?.phone || '');
+    const addressKey = stripAccents(address);
+
+    let householdId;
+    const existingHh = db.prepare('SELECT id, address, phone FROM households WHERE address_key = ? AND deleted_at IS NULL').get(addressKey);
+    if (existingHh) {
+      householdId = existingHh.id;
+    } else {
+      db.prepare("UPDATE households SET address_key = address_key || '::del::' || id WHERE address_key = ? AND deleted_at IS NOT NULL").run(addressKey);
+      const hhInfo = db
+        .prepare(`
+          INSERT INTO households (address, address_key, head_name, phone, source_files, search_text, qr_token)
+          VALUES (?, ?, ?, ?, 'Quy Y', ?, ?)
+        `)
+        .run(address, addressKey, fullName, phone, stripAccents(`${address} ${fullName} ${phone}`), generateQrToken());
+      householdId = Number(hhInfo.lastInsertRowid);
+    }
+
+    const nameKey = stripAccents(fullName);
+    const searchText = stripAccents(
+      `${fullName} ${dharmaName} ${address} ${phone} ${birthYear} ${gender} ${notes} ${quyYMaster} ${quyYTemple} ${quyYDate}`
+    );
+    const info = db
+      .prepare(`
+        INSERT INTO buddhists (
+          household_id, full_name, name_key, dharma_name, gender, birth_year,
+          register_cung_sao, register_cau_an, quy_y_date, quy_y_master, quy_y_temple,
+          notes, source_files, search_text
+        ) VALUES (?, ?, ?, ?, ?, ?, 1, 1, ?, ?, ?, ?, 'Quy Y', ?)
+      `)
+      .run(householdId, fullName, nameKey, dharmaName, gender, birthYear, quyYDate, quyYMaster, quyYTemple, notes, searchText);
+
+    const newId = Number(info.lastInsertRowid);
+    rebuildHouseholdSearchText(householdId);
+    logAudit(req.user, 'create', 'buddhist', newId, `Thêm mới Phật tử Quy Y "${fullName}" (PD: ${dharmaName || '—'})`);
+    const created = db
+      .prepare('SELECT b.*, h.address, h.phone as household_phone FROM buddhists b JOIN households h ON h.id = b.household_id WHERE b.id = ?')
+      .get(newId);
+    res.status(201).json({ ok: true, buddhist: created });
+  });
+
   app.put('/api/quy-y/:buddhistId', requireAuth, (req, res) => {
     const id = Number(req.params.buddhistId);
     const b = db
@@ -661,22 +749,83 @@ function registerExtraRoutes(app, { requireAuth, requireAdmin, getSaoHanMap, enr
       .get(id);
     if (!b) return res.status(404).json({ error: 'Không tìm thấy Phật tử.' });
 
+    const fullName = cleanSpaces(req.body?.full_name ?? b.full_name);
+    if (!fullName) return res.status(400).json({ error: 'Họ tên không được để trống.' });
+    const gender = req.body?.gender ? (req.body.gender === 'Nữ' ? 'Nữ' : 'Nam') : b.gender;
+    const birthYear = req.body?.birth_year ? Number(req.body.birth_year) : b.birth_year;
+    if (!Number.isFinite(birthYear) || birthYear < 1900 || birthYear > 2050) {
+      return res.status(400).json({ error: 'Năm sinh không hợp lệ.' });
+    }
     const dharmaName = cleanSpaces(req.body?.dharma_name ?? b.dharma_name);
     const quyYDate = cleanSpaces(req.body?.quy_y_date ?? b.quy_y_date);
     const quyYMaster = cleanSpaces(req.body?.quy_y_master ?? b.quy_y_master);
     const quyYTemple = cleanSpaces(req.body?.quy_y_temple ?? (b.quy_y_temple || 'Chùa Chơn Giác'));
-    const searchText = stripAccents(`${b.full_name} ${dharmaName} ${b.address} ${b.phone || ''} ${b.birth_year} ${b.gender} ${b.notes || ''} ${quyYMaster}`);
+    const notes = cleanSpaces(req.body?.notes ?? b.notes ?? '');
+    const nameKey = stripAccents(fullName);
+    const searchText = stripAccents(
+      `${fullName} ${dharmaName} ${b.address} ${b.phone || ''} ${birthYear} ${gender} ${notes} ${quyYMaster} ${quyYTemple} ${quyYDate}`
+    );
 
     db.prepare(`
       UPDATE buddhists
-      SET dharma_name = ?, quy_y_date = ?, quy_y_master = ?, quy_y_temple = ?,
+      SET full_name = ?, name_key = ?, gender = ?, birth_year = ?,
+          dharma_name = ?, quy_y_date = ?, quy_y_master = ?, quy_y_temple = ?, notes = ?,
           search_text = ?, updated_at = datetime('now', 'localtime')
       WHERE id = ?
-    `).run(dharmaName, quyYDate, quyYMaster, quyYTemple, searchText, id);
+    `).run(fullName, nameKey, gender, birthYear, dharmaName, quyYDate, quyYMaster, quyYTemple, notes, searchText, id);
 
     rebuildHouseholdSearchText(b.household_id);
-    logAudit(req.user, 'update', 'buddhist', id, `Cập nhật Quy Y Tam Bảo cho Phật tử "${b.full_name}" (Pháp danh: ${dharmaName || '—'})`);
-    res.json({ ok: true, buddhist: db.prepare('SELECT b.*, h.address FROM buddhists b JOIN households h ON h.id = b.household_id WHERE b.id = ?').get(id) });
+    logAudit(req.user, 'update', 'buddhist', id, `Cập nhật Quy Y Tam Bảo cho Phật tử "${fullName}" (Pháp danh: ${dharmaName || '—'})`);
+    res.json({
+      ok: true,
+      buddhist: db
+        .prepare('SELECT b.*, h.address, h.phone as household_phone FROM buddhists b JOIN households h ON h.id = b.household_id WHERE b.id = ?')
+        .get(id),
+    });
+  });
+
+  // Remove Quy Y info (clears Quy Y fields while preserving the Buddhist in their household!)
+  app.delete('/api/quy-y/:buddhistId', requireAuth, (req, res) => {
+    const id = Number(req.params.buddhistId);
+    const b = db
+      .prepare('SELECT b.*, h.address, h.phone FROM buddhists b JOIN households h ON h.id = b.household_id WHERE b.id = ? AND b.deleted_at IS NULL')
+      .get(id);
+    if (!b) return res.status(404).json({ error: 'Không tìm thấy hồ sơ Quy Y.' });
+
+    const searchText = stripAccents(`${b.full_name} ${b.address} ${b.phone || ''} ${b.birth_year} ${b.gender} ${b.notes || ''}`);
+    db.prepare(`
+      UPDATE buddhists
+      SET dharma_name = '', quy_y_date = '', quy_y_master = '', quy_y_temple = '',
+          search_text = ?, updated_at = datetime('now', 'localtime')
+      WHERE id = ?
+    `).run(searchText, id);
+
+    rebuildHouseholdSearchText(b.household_id);
+    logAudit(req.user, 'delete', 'buddhist', id, `Gỡ thông tin Quy Y Tam Bảo của Phật tử "${b.full_name}" (PD cũ: ${b.dharma_name || '—'})`);
+    res.json({ ok: true });
+  });
+
+  app.get('/api/quy-y/export', requireAuth, (req, res) => {
+    const rows = db
+      .prepare(`
+        SELECT b.*, h.address, h.phone as household_phone
+        FROM buddhists b
+        JOIN households h ON h.id = b.household_id
+        WHERE b.deleted_at IS NULL AND h.deleted_at IS NULL AND (b.dharma_name != '' OR b.quy_y_date != '')
+        ORDER BY b.updated_at DESC, b.id DESC
+      `)
+      .all();
+    const header = ['STT', 'Họ & Tên', 'Pháp Danh', 'Giới Tính', 'Năm Sinh', 'Ngày Quy Y', 'Thầy Bổn Sư', 'Chùa Quy Y', 'Địa Chỉ', 'Điện Thoại', 'Ghi Chú'];
+    const lines = [header.map(safeCsvCell).join(',')];
+    rows.forEach((r, i) => {
+      lines.push([
+        i + 1, r.full_name, r.dharma_name, r.gender, r.birth_year, r.quy_y_date,
+        r.quy_y_master, r.quy_y_temple || 'Chùa Chơn Giác', r.address, r.household_phone || '', r.notes || ''
+      ].map(safeCsvCell).join(','));
+    });
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="so-quy-y-tam-bao.csv"');
+    res.send('\uFEFF' + lines.join('\r\n'));
   });
 
   // =========================================================================

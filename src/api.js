@@ -122,16 +122,14 @@ export const api = {
   getLunarMonth: (year, month) => request(`/api/lunar/month?year=${year}&month=${month}`),
   getLunarUpcoming: (days = 40) => request(`/api/lunar/upcoming?days=${days}`),
 
-  // Feature 6: Quy Y & Mừng Thọ
-  getLongevity: (params) => {
-    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v !== null && v !== undefined));
-    return request(`/api/longevity?${qs.toString()}`);
-  },
+  // Feature 6: Quy Y Tam Bảo
   listQuyY: (params) => {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v !== null && v !== undefined));
     return request(`/api/quy-y?${qs.toString()}`);
   },
+  createQuyY: (payload) => request('/api/quy-y', { method: 'POST', body: payload }),
   updateQuyY: (buddhistId, payload) => request(`/api/quy-y/${buddhistId}`, { method: 'PUT', body: payload }),
+  deleteQuyY: (buddhistId) => request(`/api/quy-y/${buddhistId}`, { method: 'DELETE' }),
 
   // Feature 7: Backups
   listBackups: () => request('/api/backups'),
