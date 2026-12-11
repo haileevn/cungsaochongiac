@@ -1,0 +1,21 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Sensitive Buddhist PII database, raw Access files & backups (NEVER commit to Git!)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/raw/
+data/backups/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

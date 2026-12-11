@@ -1,0 +1,11 @@
+node_modules
+dist
+data
+.git
+.gitignore
+.env
+.env.*
+.DS_Store
+*.log
+COOLIFY_DEPLOY.md
+README.md
