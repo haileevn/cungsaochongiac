@@ -167,15 +167,178 @@ export default function HouseholdsView({ selectedYear, initialDetailId, refreshK
         </div>
       </div>
 
-      {/* Table */}
+      {/* List Container */}
       <div className="bg-white rounded-2xl border border-[#E8DFD1] shadow-xs overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#EFE6D8] flex items-center justify-between text-xs text-[#7E6B5A]">
+        <div className="px-4 py-3 border-b border-[#EFE6D8] flex flex-wrap items-center justify-between gap-2 text-xs text-[#7E6B5A]">
           <span>
-            Tìm thấy <strong className="text-[#2A1F1A]">{formatNumber(result.total)}</strong> hộ gia đình (nhấn vào hộ để xem từng Phật tử, tra Sao Hạn & In Sớ)
+            Tìm thấy <strong className="text-[#2A1F1A]">{formatNumber(result.total)}</strong> hộ gia đình
+            <span className="hidden sm:inline"> (nhấn vào hộ để xem từng Phật tử, tra Sao Hạn & In Sớ)</span>
           </span>
+          {/* Mobile Select-All toggle */}
+          {result.items.length > 0 && (
+            <label className="md:hidden inline-flex items-center gap-1.5 font-semibold text-[#5C4938] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={result.items.every((item) => selectedIds.includes(item.id))}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setSelectedIds((prev) => [...new Set([...prev, ...result.items.map((x) => x.id)])]);
+                  } else {
+                    const pageIds = new Set(result.items.map((x) => x.id));
+                    setSelectedIds((prev) => prev.filter((id) => !pageIds.has(id)));
+                  }
+                }}
+                className="w-4 h-4 accent-[#8C2318]"
+              />
+              Chọn cả trang
+            </label>
+          )}
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View (Zero Horizontal Scroll!) */}
+        <div className="md:hidden divide-y divide-[#EFE6D8]">
+          {loading ? (
+            <div className="px-4 py-10 text-center text-sm text-[#857260]">
+              Đang tải danh sách hộ gia đình...
+            </div>
+          ) : result.items.length === 0 ? (
+            <div className="px-4 py-10 text-center text-sm text-[#857260]">
+              Không tìm thấy hộ gia đình nào phù hợp.
+            </div>
+          ) : (
+            result.items.map((h) => (
+              <div
+                key={h.id}
+                onClick={() => setDetailId(h.id)}
+                className="p-3.5 hover:bg-[#FCF8F0] active:bg-[#FAF4E8] transition space-y-2.5 cursor-pointer"
+              >
+                {/* Row 1: Checkbox + Address + Member count */}
+                <div className="flex items-start gap-2.5">
+                  <div className="pt-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(h.id)}
+                      onChange={(e) => {
+                        if (e.target.checked) setSelectedIds((prev) => [...prev, h.id]);
+                        else setSelectedIds((prev) => prev.filter((id) => id !== h.id));
+                      }}
+                      className="w-4 h-4 accent-[#8C2318] cursor-pointer"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-bold text-sm text-[#2A1F1A] leading-snug break-words flex items-start gap-1.5">
+                        <MapPin className="w-4 h-4 text-[#A86F1B] mt-0.5 shrink-0" />
+                        <span>{h.address}</span>
+                      </p>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF2E3] text-[#7D4F11] text-xs font-bold">
+                          <Users className="w-3 h-3" />
+                          {h.member_count}
+                        </span>
+                        {h.cau_sieu_count > 0 && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-xs font-bold">
+                            <Flame className="w-3 h-3" />
+                            {h.cau_sieu_count}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Row 2: Head name, Phone, Source */}
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6E5B49]">
+                      <span>
+                        Gia chủ: <strong className="text-[#3B2E26]">{h.head_name || '—'}</strong>
+                      </span>
+                      {h.phone && (
+                        <a
+                          href={`tel:${h.phone}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 text-[#8C2318] font-medium"
+                        >
+                          <Phone className="w-3 h-3" />
+                          {h.phone}
+                        </a>
+                      )}
+                      {h.source_files && (
+                        <span className="text-[11px] text-[#8E7B68]">Nguồn: {h.source_files}</span>
+                      )}
+                    </div>
+
+                    {h.notes && <p className="text-xs text-[#8D7A67] mt-1 line-clamp-2">{h.notes}</p>}
+
+                    {/* Row 3: Ritual & Year Status Badges */}
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {Boolean(h.register_cung_sao) && (
+                        <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-medium">
+                          Cúng Sao
+                        </span>
+                      )}
+                      {Boolean(h.register_cau_an) && (
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium">
+                          Cầu An
+                        </span>
+                      )}
+                      {(Boolean(h.register_cau_sieu) || h.cau_sieu_count > 0) && (
+                        <span className="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-medium">
+                          Cầu Siêu
+                        </span>
+                      )}
+                      {Boolean(h.year_paid) && (
+                        <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-semibold">
+                          ✓ Đã công đức
+                        </span>
+                      )}
+                      {Boolean(h.year_so_printed) && (
+                        <span className="px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-semibold">
+                          ✓ Đã in sớ
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Row 4: Action Buttons */}
+                <div
+                  className="pt-2 border-t border-[#F4ECE0] flex items-center justify-between gap-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    onClick={() => setDetailId(h.id)}
+                    className="flex-1 py-1.5 px-3 rounded-lg bg-[#FAF2E3] hover:bg-[#F3E5CA] text-[#8C2318] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    Xem chi tiết & In Sớ
+                  </button>
+                  <button
+                    onClick={() => setQrHouseholdId(h.id)}
+                    className="p-2 rounded-lg border border-amber-200 bg-amber-50 text-[#A86F1B] cursor-pointer"
+                    title="Mã QR"
+                  >
+                    <QrCode className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => setFormModal({ mode: 'edit', item: h })}
+                    className="p-2 rounded-lg border border-[#E5D7C3] bg-white text-[#5C4938] cursor-pointer"
+                    title="Sửa hộ"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(h)}
+                    className="p-2 rounded-lg border border-red-200 bg-red-50/50 text-red-600 cursor-pointer"
+                    title="Xóa hộ"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-[#FAF5EC] text-[#5E4B3B] text-xs uppercase border-b border-[#EFE6D8]">
               <tr>

@@ -318,7 +318,78 @@ export default function HouseholdDetailModal({ householdId, selectedYear, onClos
                 Hộ gia đình chưa có Phật tử nào. Nhấn <strong>“Thêm thành viên”</strong> để thêm mới.
               </div>
             ) : (
-              <div className="overflow-x-auto border border-[#EFE6D8] rounded-xl">
+              <>
+                {/* Mobile Card View for Household Members */}
+                <div className="md:hidden space-y-2.5">
+                  {data.members.map((m, idx) => (
+                    <div
+                      key={m.id}
+                      className="p-3.5 rounded-xl border border-[#EFE6D8] bg-[#FFFDF9] space-y-2"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-bold text-sm text-[#2A1F1A] break-words">
+                            <span className="text-[#9E8B78] font-normal mr-1">{idx + 1}.</span>
+                            {m.full_name}
+                          </p>
+                          <p className="text-xs text-[#7E6B5A] mt-0.5">
+                            {m.gender} · SN {m.birth_year} · <strong className="text-[#2A1F1A]">{m.age} tuổi</strong> ({m.can_chi})
+                          </p>
+                          {(m.dharma_name || m.relation) && (
+                            <p className="text-[11px] text-[#857260] mt-0.5">
+                              {[m.dharma_name && `PD: ${m.dharma_name}`, m.relation].filter(Boolean).join(' · ')}
+                            </p>
+                          )}
+                        </div>
+                        <span
+                          className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold border shrink-0 ${saoBadgeClass(
+                            m.sao_level
+                          )}`}
+                        >
+                          {m.sao}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-xs bg-[#FAF6EE] rounded-lg px-2.5 py-2">
+                        <div>
+                          <span className="text-[#8E7B68]">Hạn: </span>
+                          <strong className="text-[#3B2E26]">{m.han}</strong>
+                        </div>
+                        <div>
+                          <span className="text-[#8E7B68]">Tháng kỵ: </span>
+                          <strong className="text-[#3B2E26]">{m.thang_ky}</strong>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-1.5 pt-1">
+                        <button
+                          onClick={() => setTuViTarget(m)}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#FAF2E3] text-[#A86F1B] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Compass className="w-3.5 h-3.5" />
+                          Tử Vi
+                        </button>
+                        <button
+                          onClick={() => setBuddhistModal({ mode: 'edit', item: m })}
+                          className="px-2.5 py-1.5 rounded-lg border border-[#E2D5C1] bg-white text-[#5C4938] text-xs font-medium flex items-center gap-1 cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          Sửa
+                        </button>
+                        <button
+                          onClick={() => handleDeleteBuddhist(m)}
+                          className="p-1.5 rounded-lg border border-red-200 bg-red-50/50 text-red-600 cursor-pointer"
+                          title="Xóa"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table View for Household Members */}
+                <div className="hidden md:block overflow-x-auto border border-[#EFE6D8] rounded-xl">
                 <table className="w-full text-sm text-left">
                   <thead className="bg-[#FAF5EC] text-[#5E4B3B] text-xs uppercase">
                     <tr>
@@ -389,13 +460,58 @@ export default function HouseholdDetailModal({ householdId, selectedYear, onClos
                   </tbody>
                 </table>
               </div>
+              </>
             )
           ) : data.cauSieu.length === 0 ? (
             <div className="py-12 text-center text-[#857260]">
               Hộ gia đình này chưa đăng ký Hương Linh Cầu Siêu. Nhấn <strong>“Thêm Hương Linh”</strong> để ghi sổ Cầu Siêu.
             </div>
           ) : (
-            <div className="overflow-x-auto border border-[#EFE6D8] rounded-xl">
+            <>
+              {/* Mobile Card View for Household Cầu Siêu */}
+              <div className="md:hidden space-y-2.5">
+                {data.cauSieu.map((cs, idx) => (
+                  <div key={cs.id} className="p-3.5 rounded-xl border border-[#EFE6D8] bg-[#FFFDF9] space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-bold text-sm text-[#2A1F1A]">
+                          <span className="text-[#9E8B78] font-normal mr-1">{idx + 1}.</span>
+                          {cs.deceased_name}
+                        </p>
+                        {cs.dharma_name && <p className="text-xs text-[#857260]">Pháp danh: {cs.dharma_name}</p>}
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-medium shrink-0">
+                        {cs.ritual_occasion} ({cs.ritual_year})
+                      </span>
+                    </div>
+                    <div className="text-xs text-[#5C4938] flex flex-wrap gap-x-3 gap-y-1">
+                      {cs.relation && <span>Quan hệ: <strong>{cs.relation}</strong></span>}
+                      <span>Sinh–Mất: {cs.birth_year || '?'} – {cs.death_year || '?'}</span>
+                      {cs.death_date_lunar && <span>Ngày mất: <strong>{cs.death_date_lunar}</strong></span>}
+                      {cs.age_at_death && <span>Hưởng thọ: <strong>{cs.age_at_death} tuổi</strong></span>}
+                    </div>
+                    <div className="flex justify-end gap-1.5 pt-1">
+                      <button
+                        onClick={() => setCauSieuModal({ mode: 'edit', item: cs })}
+                        className="px-2.5 py-1.5 rounded-lg border border-[#E2D5C1] bg-white text-[#5C4938] text-xs font-medium flex items-center gap-1 cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Sửa
+                      </button>
+                      <button
+                        onClick={() => handleDeleteCauSieu(cs)}
+                        className="p-1.5 rounded-lg border border-red-200 bg-red-50/50 text-red-600 cursor-pointer"
+                        title="Xóa"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table View for Household Cầu Siêu */}
+              <div className="hidden md:block overflow-x-auto border border-[#EFE6D8] rounded-xl">
               <table className="w-full text-sm text-left">
                 <thead className="bg-[#FAF5EC] text-[#5E4B3B] text-xs uppercase">
                   <tr>
@@ -449,6 +565,7 @@ export default function HouseholdDetailModal({ householdId, selectedYear, onClos
                 </tbody>
               </table>
             </div>
+            </>
           )}
 
           {!loading && data.household.notes && (

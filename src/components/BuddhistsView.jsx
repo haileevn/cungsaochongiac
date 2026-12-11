@@ -223,14 +223,96 @@ export default function BuddhistsView({
         </div>
       </div>
 
-      {/* Table */}
+      {/* List Container */}
       <div className="bg-white rounded-2xl border border-[#E8DFD1] shadow-xs overflow-hidden">
         <div className="px-4 py-3 border-b border-[#EFE6D8] text-xs text-[#7E6B5A]">
-          Tổng số phù hợp: <strong className="text-[#2A1F1A]">{formatNumber(result.total)}</strong> Phật tử · Đang tính Sao Hạn cho năm{' '}
+          Tổng số phù hợp: <strong className="text-[#2A1F1A]">{formatNumber(result.total)}</strong> Phật tử · Năm{' '}
           <strong className="text-[#8C2318]">{selectedYear}</strong>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View (Zero Horizontal Scroll!) */}
+        <div className="md:hidden divide-y divide-[#EFE6D8]">
+          {loading ? (
+            <div className="px-4 py-10 text-center text-sm text-[#857260]">
+              Đang tải danh sách Phật tử...
+            </div>
+          ) : result.items.length === 0 ? (
+            <div className="px-4 py-10 text-center text-sm text-[#857260]">
+              Không có Phật tử nào khớp với bộ lọc hiện tại.
+            </div>
+          ) : (
+            result.items.map((b) => (
+              <div key={b.id} className="p-3.5 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-[#2A1F1A] break-words">{b.full_name}</p>
+                    <p className="text-xs text-[#7E6B5A] mt-0.5">
+                      {b.gender} · SN {b.birth_year} · <strong className="text-[#2A1F1A]">{b.age} tuổi</strong> ({b.can_chi})
+                    </p>
+                    {(b.dharma_name || b.relation) && (
+                      <p className="text-[11px] text-[#857260] mt-0.5">
+                        {[b.dharma_name && `PD: ${b.dharma_name}`, b.relation].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
+                  </div>
+                  <span
+                    className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border shrink-0 ${saoBadgeClass(
+                      b.sao_level
+                    )}`}
+                  >
+                    {b.sao}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-xs bg-[#FAF6EE] rounded-lg px-2.5 py-2">
+                  <div>
+                    <span className="text-[#8E7B68]">Hạn: </span>
+                    <strong className="text-[#3B2E26]">{b.han}</strong>
+                  </div>
+                  <div>
+                    <span className="text-[#8E7B68]">Tháng kỵ: </span>
+                    <strong className="text-[#3B2E26]">{b.thang_ky}</strong>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setHouseholdDetailId(b.household_id)}
+                  className="w-full text-left text-xs text-[#6B4E35] hover:text-[#8C2318] flex items-start gap-1.5 cursor-pointer"
+                >
+                  <Home className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#B08344]" />
+                  <span className="break-words">{b.address}</span>
+                </button>
+
+                <div className="pt-2 border-t border-[#F4ECE0] flex items-center justify-end gap-1.5">
+                  <button
+                    onClick={() => setTuViTarget(b)}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#FAF2E3] text-[#A86F1B] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                  >
+                    <Compass className="w-3.5 h-3.5" />
+                    Xem Tử Vi
+                  </button>
+                  <button
+                    onClick={() => setFormModal({ mode: 'edit', item: b })}
+                    className="px-2.5 py-1.5 rounded-lg border border-[#E2D5C1] bg-white text-[#5C4938] text-xs font-medium flex items-center gap-1 cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    Sửa
+                  </button>
+                  <button
+                    onClick={() => handleDelete(b)}
+                    className="p-1.5 rounded-lg border border-red-200 bg-red-50/50 text-red-600 cursor-pointer"
+                    title="Xóa"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-[#FAF5EC] text-[#5E4B3B] text-xs uppercase border-b border-[#EFE6D8]">
               <tr>

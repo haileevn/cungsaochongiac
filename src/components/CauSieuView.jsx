@@ -131,7 +131,81 @@ export default function CauSieuView({ selectedYear, yearCanChi, refreshKey, onDa
           Tổng số hồ sơ Cầu Siêu: <strong className="text-[#2A1F1A]">{formatNumber(result.total)}</strong> Hương Linh
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-[#EFE6D8]">
+          {loading ? (
+            <div className="px-4 py-10 text-center text-sm text-[#857260]">
+              Đang tải danh sách Cầu Siêu...
+            </div>
+          ) : result.items.length === 0 ? (
+            <div className="px-4 py-12 text-center">
+              <div className="mx-auto w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3">
+                <Flame className="w-6 h-6" />
+              </div>
+              <p className="font-semibold text-[#3B2E26]">Chưa có hồ sơ Cầu Siêu nào</p>
+              <p className="text-xs text-[#857260] mt-1">
+                Bấm <strong>“Thêm Hồ Sơ Cầu Siêu”</strong> để ghi sổ Hương Linh.
+              </p>
+            </div>
+          ) : (
+            result.items.map((cs) => (
+              <div key={cs.id} className="p-3.5 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-[#2A1F1A] break-words">{cs.deceased_name}</p>
+                    <p className="text-xs text-[#857260] mt-0.5">
+                      {[cs.dharma_name && `PD: ${cs.dharma_name}`, cs.gender, cs.relation]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-purple-50 text-purple-700 border border-purple-200 shrink-0">
+                    {cs.ritual_occasion} · {cs.ritual_year}
+                  </span>
+                </div>
+                <div className="text-xs text-[#4A3B32] flex flex-wrap gap-x-3 gap-y-1 bg-[#FAF6EE] rounded-lg px-2.5 py-2">
+                  <span>
+                    Sinh–Mất: <strong>{cs.birth_year || '?'} – {cs.death_year || '?'}</strong>
+                  </span>
+                  {cs.age_at_death && <span>Hưởng thọ: <strong>{cs.age_at_death} tuổi</strong></span>}
+                  {cs.death_date_lunar && <span>Ngày mất ÂL: <strong>{cs.death_date_lunar}</strong></span>}
+                </div>
+                <div className="text-xs text-[#6E5B49]">
+                  <p>
+                    Tín chủ: <strong className="text-[#3B2E26]">{cs.petitioner_name || cs.household_head || '—'}</strong>
+                  </p>
+                  <p className="break-words">{cs.address || cs.household_address || '—'}</p>
+                </div>
+                <div className="pt-2 border-t border-[#F4ECE0] flex justify-end gap-1.5">
+                  <button
+                    onClick={() => setPrintRecord(cs)}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#FAF2E3] text-[#8C2318] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    In Sớ
+                  </button>
+                  <button
+                    onClick={() => setFormModal({ mode: 'edit', item: cs })}
+                    className="px-2.5 py-1.5 rounded-lg border border-[#E2D5C1] bg-white text-[#5C4938] text-xs font-medium flex items-center gap-1 cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    Sửa
+                  </button>
+                  <button
+                    onClick={() => handleDelete(cs)}
+                    className="p-1.5 rounded-lg border border-red-200 bg-red-50/50 text-red-600 cursor-pointer"
+                    title="Xóa"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-[#FAF5EC] text-[#5E4B3B] text-xs uppercase border-b border-[#EFE6D8]">
               <tr>

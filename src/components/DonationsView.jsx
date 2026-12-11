@@ -497,9 +497,66 @@ export default function DonationsView({ selectedYear, refreshKey, onDataChanged 
         </div>
       </div>
 
-      {/* Table */}
+      {/* List Container */}
       <div className="bg-white rounded-2xl border border-[#E8DFD1] shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-[#EFE6D8]">
+          {loading ? (
+            <div className="px-4 py-10 text-center text-sm text-[#857260]">Đang tải sổ công đức...</div>
+          ) : result.items.length === 0 ? (
+            <div className="px-4 py-12 text-center text-sm text-[#857260]">
+              Chưa có phiếu công đức nào trong năm {selectedYear}.
+            </div>
+          ) : (
+            result.items.map((d) => (
+              <div key={d.id} className="p-3.5 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="font-mono text-xs font-bold text-[#8C2318]">{d.receipt_no}</span>
+                    <p className="font-bold text-sm text-[#2A1F1A] mt-0.5 break-words">{d.donor_name}</p>
+                    <p className="text-xs text-[#857260] break-words">{d.address || d.hh_address || '—'}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="font-bold text-sm text-[#8C2318] whitespace-nowrap">{formatVnd(d.amount)}</p>
+                    <p className="text-[11px] text-[#7E6B5A]">{d.payment_method}</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#7E6B5A]">
+                  <span className="px-2 py-0.5 rounded-md bg-[#FAF2E3] text-[#7B4F12] font-medium">
+                    {d.ritual_type}
+                  </span>
+                  <span className="text-[11px]">{d.created_at}</span>
+                </div>
+                <div className="pt-2 border-t border-[#F4ECE0] flex justify-end gap-1.5">
+                  <button
+                    onClick={() => setPrintItem(d)}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#FAF2E3] text-[#8C2318] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    In Phiếu
+                  </button>
+                  <button
+                    onClick={() => setFormModal({ mode: 'edit', item: d })}
+                    className="px-2.5 py-1.5 rounded-lg border border-[#E2D5C1] bg-white text-[#5C4938] text-xs font-medium flex items-center gap-1 cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    Sửa
+                  </button>
+                  <button
+                    onClick={() => handleDelete(d)}
+                    className="p-1.5 rounded-lg border border-red-200 bg-red-50/50 text-red-600 cursor-pointer"
+                    title="Xóa"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-[#FAF5EC] text-[#5E4B3B] text-xs uppercase border-b border-[#EFE6D8]">
               <tr>
