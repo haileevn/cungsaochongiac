@@ -3,7 +3,8 @@ FROM node:24-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci
+# Force devDependencies installation even when Coolify injects NODE_ENV=production at build time
+RUN npm ci --include=dev
 
 COPY index.html vite.config.js ./
 COPY src ./src

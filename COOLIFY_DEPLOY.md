@@ -69,7 +69,7 @@ Vào tab **Environment Variables** trên Coolify và thêm các biến sau (xem 
 | `ADMIN_PASSWORD` | *(Đặt mật khẩu mạnh ≥ 12 ký tự)* | **Bắt buộc thay bằng mật khẩu mạnh của riêng bạn!** |
 | `ADMIN_FULL_NAME` | `Quản Trị Chùa Chơn Giác` | Tên hiển thị |
 
-> **Bảo mật:** Nếu bạn quên đặt `ADMIN_PASSWORD`, lần chạy đầu tiên server sẽ tự sinh mật khẩu ngẫu nhiên mạnh và in ra trong tab **Logs** của Coolify.
+> **Bảo mật trên Coolify:** Khi thêm biến `ADMIN_PASSWORD` trong Coolify, hãy **bỏ chọn** mục *"Available at Buildtime"* (chỉ cần bật **Runtime**) để mật khẩu không bị nhúng vào Docker build args. Nếu bạn quên đặt `ADMIN_PASSWORD`, lần chạy đầu tiên server sẽ tự sinh mật khẩu ngẫu nhiên mạnh và in ra trong tab **Logs** của Coolify.
 
 ---
 
