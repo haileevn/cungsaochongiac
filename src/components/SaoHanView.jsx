@@ -144,7 +144,118 @@ export default function SaoHanView({ selectedYear, onYearCreated }) {
           </span>
         </div>
 
-        <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
+        {/* Mobile Card View for Sao Hạn (with inline edit!) */}
+        <div className="md:hidden divide-y divide-[#EFE6D8]">
+          {loading ? (
+            <div className="px-4 py-10 text-center text-sm text-[#857260]">Đang tải bảng Sao Hạn...</div>
+          ) : (
+            filteredRules.map((r) => {
+              const isEditing = editingId === r.id;
+              const birthYear = selectedYear - r.age + 1;
+              return (
+                <div key={r.id} className="p-3.5 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm text-[#2A1F1A]">
+                        Tuổi {r.age} · {r.gender}{' '}
+                        <span className="font-normal text-xs text-[#7E6B5A]">(SN {birthYear})</span>
+                      </p>
+                      {!isEditing && <p className="text-xs text-[#5B493A] mt-0.5">Sanh năm: {r.can_chi}</p>}
+                    </div>
+                    {!isEditing && (
+                      <span
+                        className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border shrink-0 ${saoBadgeClass(
+                          r.sao_level
+                        )}`}
+                      >
+                        {r.sao}
+                      </span>
+                    )}
+                  </div>
+
+                  {isEditing ? (
+                    <div className="space-y-2 bg-[#FAF6EE] p-3 rounded-xl border border-[#E5D5BC]">
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-[11px] text-[#7E6B5A] mb-0.5">Sanh Năm</label>
+                          <input
+                            value={editForm.can_chi}
+                            onChange={(e) => setEditForm({ ...editForm, can_chi: e.target.value })}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#C89436] bg-white text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-[#7E6B5A] mb-0.5">Sao Chiếu Mệnh</label>
+                          <input
+                            value={editForm.sao}
+                            onChange={(e) => setEditForm({ ...editForm, sao: e.target.value })}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#C89436] bg-white text-xs"
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-[11px] text-[#7E6B5A] mb-0.5">Hạn</label>
+                          <input
+                            value={editForm.han}
+                            onChange={(e) => setEditForm({ ...editForm, han: e.target.value })}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#C89436] bg-white text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-[#7E6B5A] mb-0.5">Tháng Kỵ / Ghi Chú</label>
+                          <input
+                            value={editForm.thang_ky}
+                            onChange={(e) => setEditForm({ ...editForm, thang_ky: e.target.value })}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#C89436] bg-white text-xs"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex justify-end gap-1.5 pt-1">
+                        <button
+                          onClick={() => setEditingId(null)}
+                          className="px-3 py-1.5 rounded-lg bg-stone-200 text-stone-700 text-xs font-medium cursor-pointer"
+                        >
+                          Hủy
+                        </button>
+                        <button
+                          onClick={() => saveEdit(r.id)}
+                          className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          Lưu
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2 text-xs bg-[#FAF6EE] rounded-lg px-2.5 py-2">
+                      <div className="space-y-0.5 min-w-0">
+                        <p>
+                          <span className="text-[#8E7B68]">Hạn: </span>
+                          <strong className="text-[#3B2E26]">{r.han}</strong>
+                        </p>
+                        <p className="break-words">
+                          <span className="text-[#8E7B68]">Tháng kỵ: </span>
+                          <strong className="text-[#3B2E26]">{r.thang_ky}</strong>
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => startEdit(r)}
+                        className="px-2.5 py-1.5 rounded-lg border border-[#E2D5C1] bg-white text-[#5C4938] text-xs font-medium flex items-center gap-1 shrink-0 cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Sửa
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table View for Sao Hạn */}
+        <div className="hidden md:block overflow-x-auto max-h-[68vh] overflow-y-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-[#FAF5EC] text-[#5E4B3B] text-xs uppercase border-b border-[#EFE6D8] sticky top-0 z-10">
               <tr>

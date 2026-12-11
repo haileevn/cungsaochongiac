@@ -199,7 +199,44 @@ export default function ImportExportView({ selectedYear, onImported }) {
           <Database className="w-4 h-4 text-[#8C2318]" />
           <h4 className="font-bold text-sm text-[#2A1F1A]">Lịch sử nhập dữ liệu Access (.MDB)</h4>
         </div>
-        <div className="overflow-x-auto">
+
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-[#EFE6D8]">
+          {logs.map((l) => (
+            <div key={l.id} className="p-3.5 space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-semibold text-sm text-[#2A1F1A] break-all">{l.filename}</p>
+                <span className="px-2 py-0.5 rounded bg-[#FAF2E3] text-[#8C2318] text-xs font-bold shrink-0">
+                  {l.source_year}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs bg-[#FAF6EE] rounded-lg px-2.5 py-2">
+                <div>
+                  <span className="text-[#8E7B68]">Tổng dòng: </span>
+                  <strong className="text-[#2A1F1A]">{formatNumber(l.total_rows)}</strong>
+                </div>
+                <div>
+                  <span className="text-[#8E7B68]">Hộ mới: </span>
+                  <strong className="text-emerald-700">+{formatNumber(l.households_added)}</strong>
+                </div>
+                <div>
+                  <span className="text-[#8E7B68]">Phật tử mới: </span>
+                  <strong className="text-emerald-700">+{formatNumber(l.buddhists_added)}</strong>
+                </div>
+                <div>
+                  <span className="text-[#8E7B68]">Gộp/Cập nhật: </span>
+                  <strong className="text-[#5C4938]">{formatNumber(l.buddhists_updated)}</strong>
+                </div>
+              </div>
+              <p className="text-[11px] text-[#857260]">
+                Người nhập: <strong>{l.imported_by}</strong> · {l.imported_at}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-[#FAF5EC] text-[#5E4B3B] text-xs uppercase border-b border-[#EFE6D8]">
               <tr>

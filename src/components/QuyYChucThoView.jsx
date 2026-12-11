@@ -420,7 +420,40 @@ export default function QuyYChucThoView({ selectedYear }) {
                 DANH SÁCH CHÚC THỌ · CẦU THỌ NĂM {selectedYear} ({lonData.yearCanChi}) — {formatNumber(lonData.total)} cụ
               </h4>
             </div>
-            <div className="overflow-x-auto">
+            {/* Mobile Card View for Longevity (hidden when printing so A4 table prints cleanly) */}
+            <div className="md:hidden print:hidden divide-y divide-[#EFE6D8]">
+              {lonLoading ? (
+                <div className="px-4 py-10 text-center text-sm text-[#857260]">Đang tải danh sách mừng thọ...</div>
+              ) : lonData.items.length === 0 ? (
+                <div className="px-4 py-10 text-center text-sm text-[#857260]">
+                  Không có Phật tử nào trong nhóm tuổi này.
+                </div>
+              ) : (
+                lonData.items.map((b, i) => (
+                  <div key={b.id} className="p-3.5 space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-bold text-sm text-[#2A1F1A] break-words">
+                          <span className="text-[#9E8B78] font-normal mr-1">{i + 1}.</span>
+                          {b.full_name}
+                        </p>
+                        {b.dharma_name && <p className="text-xs text-[#857260]">PD: {b.dharma_name}</p>}
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-xs shrink-0">
+                        {b.age} tuổi
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#6E5B49]">
+                      {b.gender} · SN {b.birth_year} ({b.can_chi})
+                    </p>
+                    <p className="text-xs text-[#5C4938] break-words">{b.address}</p>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop & Print Table View */}
+            <div className="hidden md:block print:block overflow-x-auto">
               <table className="w-full text-sm text-left">
                 <thead className="bg-[#FCF9F4] text-[#5E4B3B] text-xs uppercase border-b border-[#EFE6D8]">
                   <tr>
@@ -497,7 +530,62 @@ export default function QuyYChucThoView({ selectedYear }) {
           </div>
 
           <div className="bg-white rounded-2xl border border-[#E8DFD1] shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Card View for Quy Y */}
+            <div className="md:hidden divide-y divide-[#EFE6D8]">
+              {qyLoading ? (
+                <div className="px-4 py-10 text-center text-sm text-[#857260]">Đang tải sổ Quy Y...</div>
+              ) : qyData.items.length === 0 ? (
+                <div className="px-4 py-12 text-center text-sm text-[#857260]">
+                  Chưa có Phật tử nào ghi nhận Pháp danh / Quy Y. Bấm <strong>“Ghi Nhận Quy Y Mới”</strong> để thêm.
+                </div>
+              ) : (
+                qyData.items.map((b) => (
+                  <div key={b.id} className="p-3.5 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-bold text-sm text-[#2A1F1A] break-words">{b.full_name}</p>
+                        <p className="text-xs text-[#857260]">
+                          {b.gender} · SN {b.birth_year}
+                        </p>
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#FAF2E3] text-[#8C2318] font-bold text-xs shrink-0">
+                        {b.dharma_name || '—'}
+                      </span>
+                    </div>
+                    <div className="text-xs text-[#4A3B32] bg-[#FAF6EE] rounded-lg px-2.5 py-2 space-y-1">
+                      <p>
+                        <span className="text-[#8E7B68]">Ngày Quy Y: </span>
+                        <strong>{b.quy_y_date || '—'}</strong>
+                      </p>
+                      <p>
+                        <span className="text-[#8E7B68]">Bổn Sư / Chùa: </span>
+                        <strong>{b.quy_y_master || '—'}</strong> · {b.quy_y_temple || 'Chùa Chơn Giác'}
+                      </p>
+                    </div>
+                    <p className="text-xs text-[#5C4938] break-words">{b.address}</p>
+                    <div className="pt-2 border-t border-[#F4ECE0] flex justify-end gap-1.5">
+                      <button
+                        onClick={() => setQyPrintTarget(b)}
+                        className="px-2.5 py-1.5 rounded-lg bg-[#FAF2E3] text-[#8C2318] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        In Chứng Nhận
+                      </button>
+                      <button
+                        onClick={() => setQyEditTarget({ item: b })}
+                        className="px-2.5 py-1.5 rounded-lg border border-[#E2D5C1] bg-white text-[#5C4938] text-xs font-medium flex items-center gap-1 cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Sửa
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop Table View for Quy Y */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm text-left">
                 <thead className="bg-[#FAF5EC] text-[#5E4B3B] text-xs uppercase border-b border-[#EFE6D8]">
                   <tr>

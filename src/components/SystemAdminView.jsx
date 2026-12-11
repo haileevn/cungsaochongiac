@@ -452,7 +452,29 @@ export default function SystemAdminView({ currentUser, onOpenHousehold, onDataCh
           </div>
 
           <div className="bg-white rounded-2xl border border-[#E8DFD1] shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Card View for Audit Log */}
+            <div className="md:hidden divide-y divide-[#EFE6D8]">
+              {audit.items.map((a) => {
+                const badge = ACTION_LABELS[a.action] || { label: a.action, cls: 'bg-stone-100 text-stone-700' };
+                return (
+                  <div key={a.id} className="p-3.5 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge.cls}`}>
+                        {badge.label}
+                      </span>
+                      <span className="text-[11px] text-[#857260]">{a.created_at}</span>
+                    </div>
+                    <p className="text-xs font-semibold text-[#2A1F1A]">
+                      {a.full_name} <span className="font-normal text-[#8E7B68]">(@{a.username})</span>
+                    </p>
+                    <p className="text-xs text-[#4A3B32] break-words leading-relaxed">{a.summary}</p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table View for Audit Log */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm text-left">
                 <thead className="bg-[#FAF5EC] text-[#5E4B3B] text-xs uppercase border-b border-[#EFE6D8]">
                   <tr>
@@ -515,7 +537,47 @@ export default function SystemAdminView({ currentUser, onOpenHousehold, onDataCh
           </div>
 
           <div className="bg-white rounded-2xl border border-[#E8DFD1] shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Card View for Backups */}
+            <div className="md:hidden divide-y divide-[#EFE6D8]">
+              {backups.map((b) => (
+                <div key={b.filename} className="p-3.5 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-mono text-xs font-bold text-[#2A1F1A] break-all">{b.filename}</p>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
+                        b.isAuto ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-800'
+                      }`}
+                    >
+                      {b.isAuto ? 'Tự động' : 'Thủ công'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#7E6B5A]">
+                    Dung lượng: <strong>{formatBytes(b.size)}</strong> · {new Date(b.createdAt).toLocaleString('vi-VN')}
+                  </p>
+                  <div className="pt-1.5 border-t border-[#F4ECE0] flex items-center justify-end gap-2">
+                    <a
+                      href={`/api/backups/download/${encodeURIComponent(b.filename)}`}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF2E3] hover:bg-[#F3E5CA] text-[#8C2318] text-xs font-semibold"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Tải về
+                    </a>
+                    {currentUser?.role === 'admin' && (
+                      <button
+                        onClick={() => handleDeleteBackup(b.filename)}
+                        className="p-1.5 rounded-lg border border-red-200 bg-red-50/50 text-red-600 cursor-pointer"
+                        title="Xóa bản sao lưu"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View for Backups */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm text-left">
                 <thead className="bg-[#FAF5EC] text-[#5E4B3B] text-xs uppercase border-b border-[#EFE6D8]">
                   <tr>

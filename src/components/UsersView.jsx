@@ -254,7 +254,64 @@ export default function UsersView({ currentUser }) {
             <Shield className="w-4 h-4 text-[#8C2318]" />
             <h4 className="font-bold text-sm text-[#2A1F1A]">Danh sách tài khoản hệ thống ({users.length})</h4>
           </div>
-          <div className="overflow-x-auto">
+
+          {/* Mobile Card View for Users */}
+          <div className="md:hidden divide-y divide-[#EFE6D8]">
+            {users.map((u) => (
+              <div key={u.id} className="p-3.5 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-[#2A1F1A] break-words">{u.full_name}</p>
+                    <p className="text-xs text-[#7E6B5A]">@{u.username}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-1 justify-end shrink-0">
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                        u.role === 'admin'
+                          ? 'bg-[#FBECEB] text-[#8C2318]'
+                          : 'bg-[#F4EFE6] text-[#5C4938]'
+                      }`}
+                    >
+                      {u.role === 'admin' ? 'Quản trị' : 'Thư ký'}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                        u.is_active
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-stone-200 text-stone-600'
+                      }`}
+                    >
+                      {u.is_active ? 'Hoạt động' : 'Đã khóa'}
+                    </span>
+                  </div>
+                </div>
+                <p className="text-xs text-[#857260]">
+                  Đăng nhập gần nhất: {u.last_login_at || 'Chưa đăng nhập'}
+                </p>
+                {u.id !== currentUser.id && (
+                  <div className="pt-2 border-t border-[#F4ECE0] flex justify-end gap-2">
+                    <button
+                      onClick={() => toggleActive(u)}
+                      className="px-3 py-1.5 rounded-lg border border-[#E2D5C1] bg-white text-[#5C4938] text-xs font-medium flex items-center gap-1 cursor-pointer"
+                    >
+                      {u.is_active ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+                      {u.is_active ? 'Khóa' : 'Mở khóa'}
+                    </button>
+                    <button
+                      onClick={() => handleDeleteUser(u)}
+                      className="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50/50 text-red-600 text-xs font-medium flex items-center gap-1 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Xóa
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table View for Users */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-[#FAF5EC] text-[#5E4B3B] text-xs uppercase border-b border-[#EFE6D8]">
                 <tr>

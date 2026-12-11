@@ -151,8 +151,95 @@ export default function TuViPanel({ data, showPrintButton = true }) {
             </span>
           </div>
 
-          {/* Traditional 4x4 Palace Grid */}
-          <div className="overflow-x-auto">
+          {/* Mobile 12-Palace Card View (Zero Horizontal Scroll on Phone!) */}
+          <div className="md:hidden print:hidden space-y-3">
+            {/* Thiên Bàn Card on top */}
+            <div className="bg-gradient-to-b from-[#FFFBF3] to-[#FAF1E0] rounded-xl border-2 border-double border-[#C48B28] p-4 text-center space-y-1.5">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-[#8C2318] font-bold">
+                Chùa Chơn Giác · Thiên Bàn Tử Vi
+              </p>
+              <h5 className="font-serif-vn text-base font-bold text-[#2A1F1A]">{chart.fullName}</h5>
+              <div className="text-xs text-[#4A3B32] space-y-0.5">
+                <p>
+                  <strong>Năm sinh:</strong> {chart.birthCanChi} ({chart.birthYear}) · {chart.amDuong}
+                </p>
+                <p>
+                  <strong>Âm lịch:</strong> {chart.lunarDay}/{chart.lunarMonth} · <strong>Giờ:</strong> {chart.hourLabel}
+                </p>
+                <p>
+                  <strong>Bản Mệnh:</strong> <span className="font-bold text-[#8C2318]">{chart.napAm.name}</span> ·{' '}
+                  <strong>{chart.cuc.name}</strong>
+                </p>
+                <p>
+                  <strong>An Mệnh:</strong> {chart.menhPalaceName} · <strong>{chart.thanPalaceName}</strong>
+                </p>
+              </div>
+            </div>
+
+            {/* 12 Palaces ordered starting from Mệnh */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {[...chart.palaces]
+                .sort((a, b) => (a.isMenh ? -1 : b.isMenh ? 1 : a.daiVan - b.daiVan))
+                .map((p) => (
+                  <div
+                    key={p.branchIdx}
+                    className={`bg-white p-3 rounded-xl border space-y-1.5 ${
+                      p.isMenh
+                        ? 'border-[#8C2318] ring-2 ring-[#8C2318]/20 bg-[#FFFDF9]'
+                        : p.isThan
+                        ? 'border-[#C48B28] bg-[#FFFDF7]'
+                        : 'border-[#EFE6D8]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 border-b border-[#F3ECE0] pb-1">
+                      <span className="text-xs font-semibold text-[#8E7B68]">{p.canChi}</span>
+                      <span
+                        className={`text-xs font-bold uppercase ${
+                          p.isMenh ? 'text-[#8C2318]' : 'text-[#2A1F1A]'
+                        }`}
+                      >
+                        {p.name}
+                        {p.isThan && !p.isMenh ? ' · THÂN' : p.isThan && p.isMenh ? ' (THÂN)' : ''}
+                      </span>
+                      <span className="text-[11px] font-bold text-[#A86F1B]">ĐV {p.daiVan}</span>
+                    </div>
+                    <div className="space-y-0.5">
+                      {p.majorStars.length === 0 ? (
+                        <p className="text-xs italic text-[#B3A28E]">(Vô Chính Diệu)</p>
+                      ) : (
+                        p.majorStars.map((st, idx) => (
+                          <p key={idx} className="text-xs font-bold text-[#8C2318]">
+                            ★ {st.name}{' '}
+                            <span className="text-[11px] font-normal text-[#8D7A67]">({st.nature})</span>
+                          </p>
+                        ))
+                      )}
+                    </div>
+                    {p.minorStars.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {p.minorStars.map((ms, idx) => (
+                          <span
+                            key={idx}
+                            className={`text-[11px] px-1.5 py-0.5 rounded font-medium ${
+                              ms.good ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'
+                            }`}
+                          >
+                            {ms.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="pt-1 border-t border-[#F6F0E6] flex items-center justify-between text-[11px] text-[#7E6B5A]">
+                      <span>{p.trangSinh}</span>
+                      <span>Đại vận {p.daiVan}–{p.daiVan + 9}</span>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+
+          {/* Traditional 4x4 Palace Grid (Desktop & Print) */}
+          <div className="hidden md:block print:block overflow-x-auto">
             <div className="min-w-[740px] grid grid-cols-4 grid-rows-4 gap-1.5 bg-[#E6D9C5] p-1.5 rounded-xl border border-[#C9B393]">
               {/* 12 Palaces */}
               {GRID_BRANCH_POS.map(({ branchIdx, row, col }) => {
