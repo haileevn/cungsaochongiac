@@ -50,7 +50,7 @@ export default function Layout({
   const years = availableYears && availableYears.length > 0 ? availableYears : [2027, 2026, 2025];
 
   return (
-    <div className="min-h-screen flex bg-[#FAF7F2]">
+    <div className="min-h-screen flex bg-[#FAF7F2] overflow-x-clip">
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
@@ -61,7 +61,7 @@ export default function Layout({
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-40 w-68 bg-[#2B1712] text-[#F4EAE0] flex flex-col transition-transform duration-200 ${
+        className={`fixed lg:static inset-y-0 left-0 z-40 w-68 max-w-[85vw] bg-[#2B1712] text-[#F4EAE0] flex flex-col transition-transform duration-200 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -138,25 +138,26 @@ export default function Layout({
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-[#E8DFD1] px-4 lg:px-7 py-3 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-[#E8DFD1] px-3 sm:px-4 lg:px-7 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 rounded-lg border border-[#E5D7C3] text-[#5B4535] hover:bg-[#FAF5EC]"
+              className="lg:hidden p-2 rounded-lg border border-[#E5D7C3] text-[#5B4535] hover:bg-[#FAF5EC] shrink-0"
+              aria-label="Mở menu"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <h2 className="text-lg font-bold text-[#2A1F1A] truncate">
+              <h2 className="text-base sm:text-lg font-bold text-[#2A1F1A] truncate">
                 {NAV_ITEMS.find((n) => n.id === activeTab)?.label || 'Quản lý'}
               </h2>
             </div>
           </div>
 
           {/* Year Selector */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div className="flex items-center gap-2 bg-[#FAF4E8] border border-[#E5D5B9] rounded-xl px-3 py-1.5">
-              <Calendar className="w-4 h-4 text-[#8C2318]" />
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 bg-[#FAF4E8] border border-[#E5D5B9] rounded-xl px-2.5 sm:px-3 py-1.5">
+              <Calendar className="w-4 h-4 text-[#8C2318] shrink-0" />
               <span className="text-xs font-medium text-[#6B5440] hidden sm:inline">Năm tính Sao Hạn:</span>
               <select
                 value={selectedYear}
@@ -178,7 +179,7 @@ export default function Layout({
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-7 max-w-[1440px] w-full mx-auto">{children}</main>
+        <main className="flex-1 p-3 sm:p-4 lg:p-7 max-w-[1440px] w-full mx-auto min-w-0">{children}</main>
       </div>
     </div>
   );

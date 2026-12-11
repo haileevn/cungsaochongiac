@@ -106,25 +106,25 @@ export default function HouseholdFormModal({ household, onClose, onSaved, onSele
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-xl max-h-[92vh] overflow-y-auto">
-        <div className="px-6 py-4 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between sticky top-0 z-10">
-          <div>
-            <h3 className="font-bold text-lg text-[#2A1F1A]">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-[2px]">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-xl max-h-[94vh] sm:max-h-[92vh] overflow-y-auto">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-start justify-between gap-3 sticky top-0 z-10">
+          <div className="min-w-0">
+            <h3 className="font-bold text-base sm:text-lg text-[#2A1F1A]">
               {isEdit ? 'Chỉnh sửa Hộ Gia Đình' : 'Thêm Hộ Gia Đình Mới'}
             </h3>
             {!isEdit && (
               <p className="text-xs text-[#7E6B5A] mt-0.5">
-                Hệ thống tự động tra cứu & sổ danh sách các gia đình đã có khi bạn gõ địa chỉ hoặc số nhà
+                Tự động sổ danh sách gia đình đã có khi gõ địa chỉ hoặc số nhà
               </p>
             )}
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 text-[#6D5B4B] cursor-pointer">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 text-[#6D5B4B] shrink-0 cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
           {error && (
             <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm space-y-2.5">
               <div className="flex items-start gap-2">
@@ -226,7 +226,7 @@ export default function HouseholdFormModal({ household, onClose, onSaved, onSele
                     <div
                       key={m.id}
                       onClick={() => onSelectExisting && onSelectExisting(m.id)}
-                      className={`px-3.5 py-2.5 flex items-start justify-between gap-3 transition ${
+                      className={`px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-3 transition ${
                         onSelectExisting ? 'hover:bg-[#FAF2E3] cursor-pointer' : ''
                       }`}
                     >

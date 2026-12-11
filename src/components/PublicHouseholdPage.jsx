@@ -102,9 +102,9 @@ export default function PublicHouseholdPage({ token }) {
         ) : (
           <>
             {/* Family Banner */}
-            <div className="bg-white rounded-2xl border border-[#E5D7C3] p-5 shadow-xs space-y-2">
-              <div className="flex items-start justify-between gap-3">
-                <div>
+            <div className="bg-white rounded-2xl border border-[#E5D7C3] p-4 sm:p-5 shadow-xs space-y-2">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                <div className="min-w-0">
                   <p className="text-xs font-semibold text-[#8C2318] uppercase flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5" />
                     Hồ sơ gia đình · Năm {data.year} ({data.yearCanChi})
@@ -135,7 +135,7 @@ export default function PublicHouseholdPage({ token }) {
 
             {/* Members Sao Han & Mini Tu Vi */}
             <div className="bg-white rounded-2xl border border-[#E5D7C3] overflow-hidden shadow-xs">
-              <div className="px-5 py-3.5 bg-[#FAF5EC] border-b border-[#EFE6D8] flex items-center justify-between">
+              <div className="px-4 sm:px-5 py-3.5 bg-[#FAF5EC] border-b border-[#EFE6D8] flex flex-wrap items-center justify-between gap-1.5">
                 <h3 className="font-bold text-sm text-[#2A1F1A] flex items-center gap-2">
                   <Users className="w-4 h-4 text-[#8C2318]" />
                   Danh sách thành viên & Sao Hạn năm {data.year} ({data.members.length} vị)
@@ -205,7 +205,7 @@ export default function PublicHouseholdPage({ token }) {
                 </div>
                 <div className="divide-y divide-[#F2EAE0] text-sm">
                   {data.cauSieu.map((cs) => (
-                    <div key={cs.id} className="px-5 py-3 flex items-center justify-between gap-2">
+                    <div key={cs.id} className="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
                         <p className="font-semibold text-[#2A1F1A]">{cs.deceased_name}</p>
                         <p className="text-xs text-[#7E6B5A]">

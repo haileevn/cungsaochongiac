@@ -7,28 +7,28 @@ import { useToast } from './ToastProvider';
 function PrintQuyYModal({ buddhist, onClose }) {
   if (!buddhist) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px]">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-3xl overflow-hidden">
-        <div className="no-print px-6 py-3.5 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between">
-          <h3 className="font-bold text-[#2A1F1A]">In Giấy Chứng Nhận Quy Y Tam Bảo</h3>
-          <div className="flex items-center gap-2">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-[2px]">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-3xl max-h-[94vh] overflow-y-auto">
+        <div className="no-print px-4 sm:px-6 py-3 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between gap-2 sticky top-0 z-10">
+          <h3 className="font-bold text-sm sm:text-base text-[#2A1F1A] truncate">Chứng Nhận Quy Y Tam Bảo</h3>
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => window.print()}
-              className="px-4 py-2 rounded-xl bg-[#8C2318] hover:bg-[#731B12] text-white text-sm font-semibold flex items-center gap-2 cursor-pointer"
+              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#8C2318] hover:bg-[#731B12] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               In Chứng Nhận
             </button>
-            <button onClick={onClose} className="p-2 rounded-lg hover:bg-black/5 text-[#6D5B4B] cursor-pointer">
+            <button onClick={onClose} className="p-1.5 sm:p-2 rounded-lg hover:bg-black/5 text-[#6D5B4B] cursor-pointer">
               <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 bg-[#EDE6DA]">
+        <div className="p-3 sm:p-6 bg-[#EDE6DA]">
           <div
             id="print-so-area"
-            className="bg-[#FFFDF8] mx-auto p-10 shadow-md border-4 border-double border-[#B87C22] text-[#2A1F1A] text-center space-y-5"
+            className="bg-[#FFFDF8] mx-auto p-5 sm:p-10 shadow-md border-4 border-double border-[#B87C22] text-[#2A1F1A] text-center space-y-5"
           >
             <div>
               <p className="text-xs uppercase tracking-[0.28em] text-[#7B1E14] font-semibold">
@@ -135,16 +135,16 @@ function QuyYEditModal({ buddhist, onClose, onSaved }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-lg overflow-hidden">
-        <div className="px-6 py-4 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between">
-          <h3 className="font-bold text-base text-[#2A1F1A]">Ghi Nhận / Cập Nhật Quy Y Tam Bảo</h3>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 text-[#6D5B4B] cursor-pointer">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-[2px]">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-lg max-h-[94vh] overflow-y-auto">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between gap-2 sticky top-0 z-10">
+          <h3 className="font-bold text-sm sm:text-base text-[#2A1F1A] truncate">Ghi Nhận / Cập Nhật Quy Y Tam Bảo</h3>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 text-[#6D5B4B] shrink-0 cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
           {selected ? (
             <div className="p-3 rounded-xl bg-[#FAF5EC] border border-[#E8DFD1] flex items-center justify-between gap-2 text-sm">
               <div>

@@ -82,18 +82,18 @@ export default function CauSieuFormModal({ record, defaultHousehold, selectedYea
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-2xl max-h-[92vh] overflow-y-auto">
-        <div className="px-6 py-4 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between sticky top-0">
-          <h3 className="font-bold text-lg text-[#2A1F1A]">
-            {isEdit ? 'Cập nhật hồ sơ Cầu Siêu (Hương Linh)' : 'Thêm Hồ Sơ Cầu Siêu · Hương Linh'}
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-[2px]">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-2xl max-h-[94vh] sm:max-h-[92vh] overflow-y-auto">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between gap-2 sticky top-0 z-10">
+          <h3 className="font-bold text-base sm:text-lg text-[#2A1F1A] truncate">
+            {isEdit ? 'Cập nhật hồ sơ Cầu Siêu' : 'Thêm Hồ Sơ Cầu Siêu · Hương Linh'}
           </h3>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 text-[#6D5B4B] cursor-pointer">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 text-[#6D5B4B] shrink-0 cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
           {error && (
             <div className="flex items-start gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
               <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />

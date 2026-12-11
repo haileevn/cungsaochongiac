@@ -30,19 +30,19 @@ export default function QrCodeModal({ householdId, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-md overflow-hidden">
-        <div className="px-6 py-4 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-[2px]">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-md max-h-[94vh] overflow-y-auto">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between gap-2">
           <h3 className="font-bold text-base text-[#2A1F1A] flex items-center gap-2">
             <QrCode className="w-4 h-4 text-[#8C2318]" />
             Mã QR Tra Cứu Phật Tử
           </h3>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 text-[#6D5B4B] cursor-pointer">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 text-[#6D5B4B] shrink-0 cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 text-center space-y-4">
+        <div className="p-4 sm:p-6 text-center space-y-4">
           {loading || !data ? (
             <p className="text-sm text-[#857260] py-8">Đang tạo mã QR...</p>
           ) : (

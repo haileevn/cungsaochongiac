@@ -65,19 +65,28 @@ export default function TuViModal({ buddhist, selectedYear, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/55 backdrop-blur-[2px]">
-      <div className="bg-[#FAF7F2] rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
-        <div className="no-print px-6 py-3.5 bg-white border-b border-[#E8DFD1] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#C48B28]" />
-            <h3 className="font-bold text-base text-[#2A1F1A]">
-              Xem Tử Vi Chuẩn — {buddhist.full_name}
-            </h3>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/55 backdrop-blur-[2px]">
+      <div className="bg-[#FAF7F2] rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-5xl max-h-[94vh] sm:max-h-[92vh] flex flex-col overflow-hidden">
+        <div className="no-print px-4 sm:px-6 py-3 bg-white border-b border-[#E8DFD1] space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Sparkles className="w-4 h-4 text-[#C48B28] shrink-0" />
+              <h3 className="font-bold text-sm sm:text-base text-[#2A1F1A] truncate">
+                Xem Tử Vi Chuẩn — {buddhist.full_name}
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-lg hover:bg-black/5 text-[#6D5B4B] shrink-0 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
           {/* Inline optional Lunar Date/Hour bar to expand 12-Palace Chart */}
           <form onSubmit={handleBuildChart} className="flex flex-wrap items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-[#8D7A67] hidden sm:inline" />
+            <Clock className="w-3.5 h-3.5 text-[#8D7A67] hidden sm:inline shrink-0" />
             <input
               type="number"
               min={1}
@@ -85,7 +94,7 @@ export default function TuViModal({ buddhist, selectedYear, onClose }) {
               value={lunarDay}
               onChange={(e) => setLunarDay(e.target.value)}
               placeholder="Ngày ÂL"
-              className="w-20 px-2 py-1 rounded-lg border border-[#DDD0BC] text-xs text-center bg-white"
+              className="w-20 px-2 py-1.5 rounded-lg border border-[#DDD0BC] text-xs text-center bg-white"
             />
             <input
               type="number"
@@ -94,12 +103,12 @@ export default function TuViModal({ buddhist, selectedYear, onClose }) {
               value={lunarMonth}
               onChange={(e) => setLunarMonth(e.target.value)}
               placeholder="Tháng ÂL"
-              className="w-20 px-2 py-1 rounded-lg border border-[#DDD0BC] text-xs text-center bg-white"
+              className="w-20 px-2 py-1.5 rounded-lg border border-[#DDD0BC] text-xs text-center bg-white"
             />
             <select
               value={hourBranch}
               onChange={(e) => setHourBranch(e.target.value)}
-              className="px-2 py-1 rounded-lg border border-[#DDD0BC] text-xs bg-white"
+              className="px-2 py-1.5 rounded-lg border border-[#DDD0BC] text-xs bg-white flex-1 sm:flex-none min-w-[130px]"
             >
               {HOURS.map((h) => (
                 <option key={h.value} value={h.value}>
@@ -109,16 +118,9 @@ export default function TuViModal({ buddhist, selectedYear, onClose }) {
             </select>
             <button
               type="submit"
-              className="px-3 py-1 rounded-lg bg-[#C48B28] hover:bg-[#AE781E] text-white text-xs font-semibold cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#C48B28] hover:bg-[#AE781E] text-white text-xs font-semibold cursor-pointer"
             >
               Lập Lá Số 12 Cung
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-black/5 text-[#6D5B4B] ml-1 cursor-pointer"
-            >
-              <X className="w-5 h-5" />
             </button>
           </form>
         </div>

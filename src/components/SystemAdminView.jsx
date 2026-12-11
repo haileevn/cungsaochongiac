@@ -311,9 +311,9 @@ export default function SystemAdminView({ currentUser, onOpenHousehold, onDataCh
                   </div>
                   <div className="divide-y divide-[#F2EAE0]">
                     {trash.households.map((h) => (
-                      <div key={h.id} className="px-4 py-3 flex items-center justify-between gap-3">
-                        <div>
-                          <p className="font-semibold text-sm text-[#2A1F1A]">{h.address}</p>
+                      <div key={h.id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-sm text-[#2A1F1A] break-words">{h.address}</p>
                           <p className="text-xs text-[#857260]">
                             Gia chủ: {h.head_name || '—'} · {h.member_count} thành viên · Xóa lúc: {h.deleted_at}
                           </p>
@@ -346,8 +346,8 @@ export default function SystemAdminView({ currentUser, onOpenHousehold, onDataCh
                   </div>
                   <div className="divide-y divide-[#F2EAE0]">
                     {trash.buddhists.map((b) => (
-                      <div key={b.id} className="px-4 py-3 flex items-center justify-between gap-3">
-                        <div>
+                      <div key={b.id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div className="min-w-0">
                           <p className="font-semibold text-sm text-[#2A1F1A]">
                             {b.full_name} ({b.gender} · SN {b.birth_year})
                           </p>
@@ -383,8 +383,8 @@ export default function SystemAdminView({ currentUser, onOpenHousehold, onDataCh
                   </div>
                   <div className="divide-y divide-[#F2EAE0]">
                     {trash.cauSieu.map((cs) => (
-                      <div key={cs.id} className="px-4 py-3 flex items-center justify-between gap-3">
-                        <div>
+                      <div key={cs.id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div className="min-w-0">
                           <p className="font-semibold text-sm text-[#2A1F1A]">{cs.deceased_name}</p>
                           <p className="text-xs text-[#857260]">
                             Tín chủ: {cs.petitioner_name || '—'} · Xóa lúc: {cs.deleted_at}

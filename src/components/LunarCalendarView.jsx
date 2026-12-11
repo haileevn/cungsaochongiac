@@ -140,18 +140,18 @@ export default function LunarCalendarView() {
           {loading || !cal ? (
             <div className="py-12 text-center text-sm text-[#857260]">Đang tính lịch âm dương...</div>
           ) : (
-            <div className="grid grid-cols-7 gap-1.5">
+            <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
               {WEEKDAYS.map((w, i) => (
                 <div
                   key={w}
-                  className={`text-center text-xs font-bold py-1.5 ${i === 0 ? 'text-[#8C2318]' : 'text-[#6E5B49]'}`}
+                  className={`text-center text-[11px] sm:text-xs font-bold py-1.5 ${i === 0 ? 'text-[#8C2318]' : 'text-[#6E5B49]'}`}
                 >
                   {w}
                 </div>
               ))}
 
               {Array.from({ length: cal.firstWeekday }).map((_, i) => (
-                <div key={`empty-${i}`} className="min-h-[76px] rounded-xl bg-[#FAF7F2]/50" />
+                <div key={`empty-${i}`} className="min-h-[56px] sm:min-h-[76px] rounded-xl bg-[#FAF7F2]/50" />
               ))}
 
               {cal.days.map((d) => {
@@ -167,7 +167,7 @@ export default function LunarCalendarView() {
                     key={d.dateStr}
                     type="button"
                     onClick={() => setSelectedDay(d)}
-                    className={`min-h-[76px] p-2 rounded-xl border text-left flex flex-col justify-between transition cursor-pointer ${
+                    className={`min-h-[56px] sm:min-h-[76px] p-1 sm:p-2 rounded-lg sm:rounded-xl border text-left flex flex-col justify-between transition cursor-pointer ${
                       isSelected
                         ? 'border-[#8C2318] ring-2 ring-[#8C2318]/20 bg-[#FFFDF9]'
                         : isToday

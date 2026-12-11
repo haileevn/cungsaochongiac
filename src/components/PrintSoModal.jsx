@@ -16,24 +16,24 @@ export default function PrintSoModal({ mode, year, yearCanChi, household, member
   }, [household?.id]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px]">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-[2px]">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-4xl max-h-[94vh] sm:max-h-[92vh] flex flex-col overflow-hidden">
         {/* Controls (hidden during print) */}
-        <div className="no-print px-6 py-3.5 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between">
-          <h3 className="font-bold text-[#2A1F1A]">
-            Xem trước bản in — {isCauSieu ? 'Sớ Cầu Siêu · Tiến Linh' : 'Sớ Cúng Sao Giải Hạn · Cầu An'}
+        <div className="no-print px-4 sm:px-6 py-3 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between gap-2">
+          <h3 className="font-bold text-sm sm:text-base text-[#2A1F1A] truncate min-w-0">
+            {isCauSieu ? 'In Sớ Cầu Siêu · Tiến Linh' : 'In Sớ Cúng Sao · Cầu An'}
           </h3>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => window.print()}
-              className="px-4 py-2 rounded-xl bg-[#8C2318] hover:bg-[#731B12] text-white text-sm font-semibold flex items-center gap-2 cursor-pointer"
+              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#8C2318] hover:bg-[#731B12] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Printer className="w-4 h-4" />
-              In Sớ ngay
+              In Sớ
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-lg hover:bg-black/5 text-[#6D5B4B] cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-lg hover:bg-black/5 text-[#6D5B4B] cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -41,34 +41,34 @@ export default function PrintSoModal({ mode, year, yearCanChi, household, member
         </div>
 
         {/* Printable Document */}
-        <div className="flex-1 overflow-y-auto p-6 bg-[#EDE6DA]">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-[#EDE6DA]">
           <div
             id="print-so-area"
-            className="bg-white mx-auto max-w-[210mm] p-8 sm:p-10 shadow-md border-2 border-double border-[#8C2318] text-[#1F1510]"
+            className="bg-white mx-auto max-w-[210mm] p-4 sm:p-10 shadow-md border-2 border-double border-[#8C2318] text-[#1F1510]"
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-[#C48B28] pb-4 mb-5">
+            <div className="flex items-start justify-between gap-3 sm:gap-4 border-b border-[#C48B28] pb-4 mb-5">
               <div className="w-20 shrink-0 hidden sm:block" />
-              <div className="text-center flex-1">
-                <p className="text-xs uppercase tracking-[0.25em] text-[#7B1E14] font-semibold">
+              <div className="text-center flex-1 min-w-0">
+                <p className="text-[10px] sm:text-xs uppercase tracking-[0.2em] sm:tracking-[0.25em] text-[#7B1E14] font-semibold">
                   Giáo Hội Phật Giáo Việt Nam
                 </p>
-                <h1 className="font-serif-vn text-2xl font-bold text-[#7B1E14] mt-1 tracking-wide">
+                <h1 className="font-serif-vn text-xl sm:text-2xl font-bold text-[#7B1E14] mt-1 tracking-wide">
                   CHÙA CHƠN GIÁC
                 </h1>
-                <h2 className="font-serif-vn text-lg font-bold mt-2 uppercase">
+                <h2 className="font-serif-vn text-sm sm:text-lg font-bold mt-1.5 uppercase">
                   {isCauSieu
                     ? `SỚ CẦU SIÊU · CHẨN TẾ HƯƠNG LINH NĂM ${year}`
                     : `SỚ CẦU AN · DÂNG SAO GIẢI HẠN ĐẦU NĂM ${year}`}
                 </h2>
                 {yearCanChi && (
-                  <p className="text-sm italic text-[#5B4535] mt-0.5">Tuế thứ {yearCanChi} niên</p>
+                  <p className="text-xs sm:text-sm italic text-[#5B4535] mt-0.5">Tuế thứ {yearCanChi} niên</p>
                 )}
               </div>
               {qrDataUrl && (
-                <div className="w-20 shrink-0 text-center">
-                  <img src={qrDataUrl} alt="Mã QR tra cứu" className="w-20 h-20 border border-[#DFD1BC] rounded" />
-                  <p className="text-[9px] text-[#7E6B5A] mt-0.5">Quét xem Sao Hạn</p>
+                <div className="w-14 sm:w-20 shrink-0 text-center">
+                  <img src={qrDataUrl} alt="Mã QR tra cứu" className="w-14 h-14 sm:w-20 sm:h-20 border border-[#DFD1BC] rounded" />
+                  <p className="text-[8px] sm:text-[9px] text-[#7E6B5A] mt-0.5">Quét QR</p>
                 </div>
               )}
             </div>
@@ -96,6 +96,7 @@ export default function PrintSoModal({ mode, year, yearCanChi, household, member
             </div>
 
             {/* Table */}
+            <div className="overflow-x-auto print:overflow-visible">
             {isCauSieu ? (
               <table className="w-full text-sm border-collapse border border-[#8C6D4F]">
                 <thead>
@@ -158,6 +159,7 @@ export default function PrintSoModal({ mode, year, yearCanChi, household, member
                 </tbody>
               </table>
             )}
+            </div>
 
             {/* Footer */}
             <div className="mt-8 flex justify-between items-end text-xs text-[#4A3B32]">

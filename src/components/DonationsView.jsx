@@ -91,18 +91,18 @@ export function DonationFormModal({ donation, defaultHousehold, selectedYear, on
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-lg max-h-[92vh] overflow-y-auto">
-        <div className="px-6 py-4 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between sticky top-0">
-          <h3 className="font-bold text-base text-[#2A1F1A]">
-            {isEdit ? `Sửa Phiếu Công Đức (${donation.receipt_no})` : 'Ghi Nhận Công Đức / Lập Phiếu Thu'}
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-[2px]">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-lg max-h-[94vh] sm:max-h-[92vh] overflow-y-auto">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between gap-2 sticky top-0 z-10">
+          <h3 className="font-bold text-sm sm:text-base text-[#2A1F1A] truncate">
+            {isEdit ? `Sửa Phiếu (${donation.receipt_no})` : 'Ghi Nhận Công Đức / Lập Phiếu'}
           </h3>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 text-[#6D5B4B] cursor-pointer">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 text-[#6D5B4B] shrink-0 cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-[#4A3B32] mb-1">
@@ -255,28 +255,28 @@ export function DonationFormModal({ donation, defaultHousehold, selectedYear, on
 export function PrintReceiptModal({ donation, onClose }) {
   if (!donation) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px]">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-2xl overflow-hidden">
-        <div className="no-print px-6 py-3.5 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between">
-          <h3 className="font-bold text-[#2A1F1A]">In Phiếu Công Đức — {donation.receipt_no}</h3>
-          <div className="flex items-center gap-2">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-[2px]">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-2xl max-h-[94vh] overflow-y-auto">
+        <div className="no-print px-4 sm:px-6 py-3 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between gap-2 sticky top-0 z-10">
+          <h3 className="font-bold text-sm sm:text-base text-[#2A1F1A] truncate">Phiếu Công Đức — {donation.receipt_no}</h3>
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => window.print()}
-              className="px-4 py-2 rounded-xl bg-[#8C2318] hover:bg-[#731B12] text-white text-sm font-semibold flex items-center gap-2 cursor-pointer"
+              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#8C2318] hover:bg-[#731B12] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               In Phiếu
             </button>
-            <button onClick={onClose} className="p-2 rounded-lg hover:bg-black/5 text-[#6D5B4B] cursor-pointer">
+            <button onClick={onClose} className="p-1.5 sm:p-2 rounded-lg hover:bg-black/5 text-[#6D5B4B] cursor-pointer">
               <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 bg-[#EDE6DA]">
+        <div className="p-3 sm:p-6 bg-[#EDE6DA]">
           <div
             id="print-so-area"
-            className="bg-white mx-auto p-8 shadow-md border-2 border-double border-[#8C2318] text-[#1F1510]"
+            className="bg-white mx-auto p-5 sm:p-8 shadow-md border-2 border-double border-[#8C2318] text-[#1F1510]"
           >
             <div className="text-center border-b border-[#C48B28] pb-3 mb-5">
               <p className="text-[11px] uppercase tracking-[0.25em] text-[#7B1E14] font-semibold">

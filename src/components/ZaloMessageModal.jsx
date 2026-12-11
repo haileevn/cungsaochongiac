@@ -125,19 +125,19 @@ export default function ZaloMessageModal({ household, members, cauSieu, year, ye
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-2xl overflow-hidden">
-        <div className="px-6 py-4 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between">
-          <h3 className="font-bold text-base text-[#2A1F1A] flex items-center gap-2">
-            <MessageSquareText className="w-4 h-4 text-[#8C2318]" />
-            Soạn Tin Nhắn Zalo / SMS — 1 Chạm Copy
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-[2px]">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E5D7C3] w-full max-w-2xl max-h-[94vh] overflow-y-auto">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FAF5EC] border-b border-[#E8DFD1] flex items-center justify-between gap-2 sticky top-0 z-10">
+          <h3 className="font-bold text-sm sm:text-base text-[#2A1F1A] flex items-center gap-2 truncate">
+            <MessageSquareText className="w-4 h-4 text-[#8C2318] shrink-0" />
+            Soạn Tin Nhắn Zalo / SMS
           </h3>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 text-[#6D5B4B] cursor-pointer">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 text-[#6D5B4B] shrink-0 cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 space-y-4">
+        <div className="p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setTemplate('sao_han')}
